@@ -1,6 +1,12 @@
 {
   "posts": [
     {
+      "title": "Il carrello si riempie da solo",
+      "link": "https://rosariodileva.substack.com/p/il-carrello-si-riempie-da-solo",
+      "date": "27 novembre 2026",
+      "desc": "È il primo Black Friday in cui a fare la fila per le offerte ci sono anche gli agenti di intelligenza artificiale. Centocinquanta volte più…"
+    },
+    {
       "title": "Il pulsante rosso",
       "link": "https://rosariodileva.substack.com/p/il-pulsante-rosso",
       "date": "14 novembre 2026",
@@ -11,12 +17,6 @@
       "link": "https://rosariodileva.substack.com/p/astinenza",
       "date": "6 novembre 2026",
       "desc": "E se domani ci togliessero l’intelligenza artificiale? Una chiacchierata tra amici, un paragone scomodo e due studi che lo rendono meno sche…"
-    },
-    {
-      "title": "Chi rilegge?",
-      "link": "https://rosariodileva.substack.com/p/chi-rilegge",
-      "date": "3 novembre 2026",
-      "desc": "Su GitHub più del 40% delle modifiche al codice ormai nasce dalla bozza di un agente. Scrivere costa sempre meno. Il problema è che rilegger…"
     }
   ]
 }
