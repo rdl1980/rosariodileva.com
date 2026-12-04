@@ -34,7 +34,11 @@
   "@graph": [
     {
       "@type": "Book",
+      "@id": "https://rosariodileva.com/diario#book",
       "name": "Diario di un giovane calciatore",
+      "image": "https://rosariodileva.com/assets/copertina-diario.jpg",
+      "isPartOf": { "@type": "BookSeries", "name": "Diario di un giovane calciatore" },
+      "position": 1,
       "author": { "@type": "Person", "name": "Rosario Di Leva", "url": "https://rosariodileva.com/autore" },
       "publisher": { "@type": "Organization", "name": "Amazon KDP" },
       "datePublished": "2026-03-10",
@@ -178,6 +182,16 @@
           Acquista su Amazon <span class="arrow" aria-hidden="true"></span>
         </a>
       </div>
+
+      <!-- Il seguito -->
+      <a class="bd-noraya bd-seguito reveal" href="/diario-2">
+        <img src="assets/copertina-diario-2.webp" alt="" width="72" height="108" loading="lazy" decoding="async" />
+        <span class="bd-seguito-testo">
+          <span class="bd-noraya-label">// il seguito · volume 2</span>
+          <span class="bd-noraya-title">Diario di un giovane calciatore 2.</span>
+          <span class="bd-noraya-text">L'anno del provino: il sogno di essere scelto e la paura di essere solo un numero. Piero, un anno dopo.</span>
+        </span>
+      </a>
 
       <!-- Come è nato -->
       <div class="bd-genesis reveal">

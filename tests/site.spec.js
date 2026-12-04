@@ -48,7 +48,7 @@ test.describe('F16 - newsletter inline form', () => {
     await expect(page.locator('.hero-cta .btn.ghost')).toHaveAttribute('href', '/algoritmo');
   });
 
-  const slugs = ['algoritmo','diario','noraya','autore','gallery','libri','contatti','newsletter'];
+  const slugs = ['algoritmo','diario','diario-2','noraya','autore','gallery','libri','contatti','newsletter'];
   for (const s of slugs) {
     test(s + ': nl-strip form presente', async ({ page }) => {
       await page.goto(url(s));
@@ -84,7 +84,7 @@ test.describe('F19 - Nessun rating dichiarato senza recensioni visibili', () => 
   // Google vuole che ogni valutazione nello schema sia visibile anche nella pagina.
   // Un aggregateRating senza recensioni a vista e' markup ingannevole e puo' costare
   // un'azione manuale su tutto il sito.
-  const PAGINE = ['', 'algoritmo', 'personaggi', 'diario', 'libri', 'autore', 'eventi', 'officina', 'stampa'];
+  const PAGINE = ['', 'algoritmo', 'personaggi', 'diario', 'diario-2', 'libri', 'autore', 'eventi', 'officina', 'stampa'];
   for (const slug of PAGINE) {
     test((slug || 'home') + ': ogni aggregateRating ha recensioni visibili', async ({ page }) => {
       await page.goto(url(slug), { waitUntil: 'domcontentloaded' });
@@ -199,6 +199,7 @@ test.describe('F43 - Breadcrumb visuale', () => {
   const cases = [
     { slug: 'algoritmo',  levels: 2 },
     { slug: 'diario',     levels: 3 },
+    { slug: 'diario-2',   levels: 4 },
     { slug: 'libri',      levels: 2 },
     { slug: 'noraya',     levels: 3 },
     { slug: 'autore',     levels: 2 },
@@ -242,7 +243,7 @@ test.describe('F47 - ReadAction su Book schema', () => {
 
 // ── F34: Consent Mode v2 ─────────────────────────────────────────────────────
 test.describe('F34 - Google Consent Mode v2', () => {
-  const slugs = ['', 'algoritmo', 'contatti', 'newsletter', 'autore', 'diario'];
+  const slugs = ['', 'algoritmo', 'contatti', 'newsletter', 'autore', 'diario', 'diario-2'];
   for (const slug of slugs) {
     test((slug || 'index') + ': HTML ha consent default denied', async ({ page }) => {
       // domcontentloaded: il test legge solo l'HTML inline, non deve attendere
@@ -539,7 +540,7 @@ test.describe('F12 - Rotazione copertine', () => {
 // F11 — SEO/GEO: meta nei limiti, llms.txt aggiornato
 // ─────────────────────────────────────────────────────────────
 test.describe('F11 - SEO e GEO', () => {
-  const PAGINE = ['', 'algoritmo', 'personaggi', 'quiz', 'libri', 'diario', 'noraya',
+  const PAGINE = ['', 'algoritmo', 'personaggi', 'quiz', 'libri', 'diario', 'diario-2', 'noraya',
                   'autore', 'gallery', 'eventi', 'officina', 'stampa', 'contatti', 'newsletter'];
 
   test('title e description restano nei limiti mostrati in SERP', async ({ page }) => {
@@ -841,7 +842,7 @@ test.describe('F13 - Consenso e terze parti', () => {
     expect(t).not.toContain('fonts.googleapis.com');
   });
 
-  const TUTTE = ['', 'algoritmo', 'personaggi', 'quiz', 'libri', 'diario', 'noraya', 'autore',
+  const TUTTE = ['', 'algoritmo', 'personaggi', 'quiz', 'libri', 'diario', 'diario-2', 'noraya', 'autore',
                  'gallery', 'eventi', 'officina', 'stampa', 'contatti', 'newsletter', 'privacy'];
   test('nessuna pagina chiede i font a Google', async ({ page }) => {
     const google = [];

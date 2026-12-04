@@ -4419,6 +4419,22 @@ footer {
   margin: 0 0 20px;
 }
 .bd-noraya-cta { align-self: flex-start; }
+/* ── Rimando al seguito (dentro /diario) ─────────────────────── */
+.bd-seguito {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  text-decoration: none;
+  color: inherit;
+  margin: 32px 0 8px;
+  transition: border-color .2s, background .2s;
+}
+.bd-seguito:hover { border-color: var(--amber); background: rgba(201,162,95,.07); }
+.bd-seguito img { flex: 0 0 72px; width: 72px; height: auto; border-radius: 2px; }
+.bd-seguito-testo { display: block; }
+.bd-seguito .bd-noraya-title { display: block; font-size: clamp(1.1rem, 2.2vw, 1.4rem); }
+.bd-seguito .bd-noraya-text { display: block; margin: 0; }
+
 
 /* =========================================================
    FX: raggio di scansione (pagine libro, body.fx-scan)
