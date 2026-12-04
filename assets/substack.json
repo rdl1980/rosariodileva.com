@@ -1,6 +1,12 @@
 {
   "posts": [
     {
+      "title": "Il padrino dell’agente",
+      "link": "https://rosariodileva.substack.com/p/il-padrino-dellagente",
+      "date": "2 dicembre 2026",
+      "desc": "Nel nuovo sistema di identità di Microsoft ogni agente di intelligenza artificiale deve avere una persona responsabile. Se quella persona la…"
+    },
+    {
       "title": "Il carrello si riempie da solo",
       "link": "https://rosariodileva.substack.com/p/il-carrello-si-riempie-da-solo",
       "date": "27 novembre 2026",
@@ -11,12 +17,6 @@
       "link": "https://rosariodileva.substack.com/p/il-pulsante-rosso",
       "date": "14 novembre 2026",
       "desc": "Nel 1945 New York si fermò perché quindicimila uomini smisero di guidare gli ascensori. La tecnologia per farne a meno esisteva già. Mancava…"
-    },
-    {
-      "title": "Astinenza",
-      "link": "https://rosariodileva.substack.com/p/astinenza",
-      "date": "6 novembre 2026",
-      "desc": "E se domani ci togliessero l’intelligenza artificiale? Una chiacchierata tra amici, un paragone scomodo e due studi che lo rendono meno sche…"
     }
   ]
 }
