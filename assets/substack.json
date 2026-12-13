@@ -1,6 +1,12 @@
 {
   "posts": [
     {
+      "title": "La ricetta in chat",
+      "link": "https://rosariodileva.substack.com/p/la-ricetta-in-chat",
+      "date": "12 dicembre 2026",
+      "desc": "Negli Stati Uniti i medici possono preparare e inviare ricette direttamente da ChatGPT. La firma resta umana. Il confronto dei prezzi delle…"
+    },
+    {
       "title": "Il padrino dell’agente",
       "link": "https://rosariodileva.substack.com/p/il-padrino-dellagente",
       "date": "2 dicembre 2026",
@@ -11,12 +17,6 @@
       "link": "https://rosariodileva.substack.com/p/il-carrello-si-riempie-da-solo",
       "date": "27 novembre 2026",
       "desc": "È il primo Black Friday in cui a fare la fila per le offerte ci sono anche gli agenti di intelligenza artificiale. Centocinquanta volte più…"
-    },
-    {
-      "title": "Il pulsante rosso",
-      "link": "https://rosariodileva.substack.com/p/il-pulsante-rosso",
-      "date": "14 novembre 2026",
-      "desc": "Nel 1945 New York si fermò perché quindicimila uomini smisero di guidare gli ascensori. La tecnologia per farne a meno esisteva già. Mancava…"
     }
   ]
 }
