@@ -1,6 +1,12 @@
 {
   "posts": [
     {
+      "title": "Il pulsante infinito",
+      "link": "https://rosariodileva.substack.com/p/il-pulsante-infinito",
+      "date": "18 dicembre 2026",
+      "desc": "Il nuovo modello di OpenAI può lavorare da solo su un compito per ore, nelle API fino a ventiquattro. Si attiva con un tasto che ha la forma…"
+    },
+    {
       "title": "La ricetta in chat",
       "link": "https://rosariodileva.substack.com/p/la-ricetta-in-chat",
       "date": "12 dicembre 2026",
@@ -11,12 +17,6 @@
       "link": "https://rosariodileva.substack.com/p/il-padrino-dellagente",
       "date": "2 dicembre 2026",
       "desc": "Nel nuovo sistema di identità di Microsoft ogni agente di intelligenza artificiale deve avere una persona responsabile. Se quella persona la…"
-    },
-    {
-      "title": "Il carrello si riempie da solo",
-      "link": "https://rosariodileva.substack.com/p/il-carrello-si-riempie-da-solo",
-      "date": "27 novembre 2026",
-      "desc": "È il primo Black Friday in cui a fare la fila per le offerte ci sono anche gli agenti di intelligenza artificiale. Centocinquanta volte più…"
     }
   ]
 }
