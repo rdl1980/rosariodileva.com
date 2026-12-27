@@ -1,6 +1,12 @@
 {
   "posts": [
     {
+      "title": "Tutto il tempo che volete",
+      "link": "https://rosariodileva.substack.com/p/tutto-il-tempo-che-volete",
+      "date": "26 dicembre 2026",
+      "desc": "Una squadra di agenti sperimentali di OpenAI doveva ottimizzare un chip. Ha scritto poesie, addestrato un piccolo modello che chiamava «figl…"
+    },
+    {
       "title": "Il pulsante infinito",
       "link": "https://rosariodileva.substack.com/p/il-pulsante-infinito",
       "date": "18 dicembre 2026",
@@ -11,12 +17,6 @@
       "link": "https://rosariodileva.substack.com/p/la-ricetta-in-chat",
       "date": "12 dicembre 2026",
       "desc": "Negli Stati Uniti i medici possono preparare e inviare ricette direttamente da ChatGPT. La firma resta umana. Il confronto dei prezzi delle…"
-    },
-    {
-      "title": "Il padrino dell’agente",
-      "link": "https://rosariodileva.substack.com/p/il-padrino-dellagente",
-      "date": "2 dicembre 2026",
-      "desc": "Nel nuovo sistema di identità di Microsoft ogni agente di intelligenza artificiale deve avere una persona responsabile. Se quella persona la…"
     }
   ]
 }
