@@ -705,22 +705,18 @@ test.describe('F7 - Recensioni', () => {
     const more = page.locator('.bd-reviews-more a').first();
     await expect(more).toHaveAttribute('href', /amazon\.it\/product-reviews\/B0H1F48YCT/);
   });
-  test('algoritmo: Book schema ha 7 Review, rating sulle quattro Amazon', async ({ page }) => {
+  // Le recensioni restano a vista nella pagina, ma fuori dallo schema: Google rifiuta piu'
+  // Review senza aggregateRating, e una media non si puo' dichiarare perche' i voti
+  // vengono da Amazon e non sono raccolti dal sito.
+  test('algoritmo: Book schema senza Review ne aggregateRating', async ({ page }) => {
     await page.goto(url('algoritmo'), { waitUntil: 'domcontentloaded' });
     const data = await page.evaluate(() =>
       JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)
     );
     const book = data['@graph'].find(n => n['@type'] === 'Book');
-    expect(book.review.length).toBe(8);
-    const rated = book.review.filter(r => r.reviewRating);
-    expect(rated.length).toBe(4);
-    rated.forEach(r => expect(r.reviewRating.ratingValue).toBe('5'));
+    expect(book.isbn).toBe('9791255994756');
+    expect(book.review).toBeUndefined();
     expect(book.aggregateRating).toBeUndefined();
-    const testate = book.review.filter(r => r.author['@type'] === 'Organization');
-    expect(testate.length).toBe(4);
-    // chi ha una url la deve avere in https; Il Mattino e' uscito solo su carta
-    testate.filter(r => r.url).forEach(r => expect(r.url).toMatch(/^https:\/\//));
-    expect(testate.filter(r => !r.url).map(r => r.author.name)).toEqual(['Il Mattino']);
   });
   test('stampa: rassegna con i due articoli e link esterni corretti', async ({ page }) => {
     await page.goto(url('stampa'), { waitUntil: 'domcontentloaded' });
