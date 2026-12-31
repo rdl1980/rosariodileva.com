@@ -4,15 +4,15 @@ name: Substack feed
 # direttamente. Invece di passare da un proxy pubblico (che e' una dipendenza non
 # fidata e cade), lo scarichiamo qui e committiamo un JSON servito dal sito stesso.
 #
-# Avvertenza: Substack risponde 403 agli IP dei runner GitHub, sia sull'RSS sia
-# sull'archivio. Finche' resta cosi', questo job gira, non trova nulla di nuovo
-# ed esce pulito: assets/substack.json committato continua a servire la home.
-# Per aggiornarlo davvero, lanciare lo script da una macchina normale:
+# Substack risponde quasi sempre 403 agli IP dei runner GitHub: in quel caso lo
+# script passa da rss2json, che ogni tanto manca un giro. Un giro a vuoto resta
+# verde; se pero' non si legge nulla da giorni, o l'ultimo post e' troppo vecchio,
+# l'ultimo passo diventa rosso. Per aggiornare a mano, da un computer di casa:
 #     python .github/scripts/fetch-substack.py
 
 on:
   schedule:
-    - cron: "17 5,17 * * *"   # due volte al giorno
+    - cron: "17 5,12,19 * * *"   # tre volte al giorno
   workflow_dispatch:
 
 permissions:
@@ -43,3 +43,7 @@ jobs:
           git add assets/substack.json
           git commit -m "chore: aggiorna l'anteprima Substack"
           git push
+
+      # Dopo il commit, cosi' un post nuovo si salva comunque.
+      - name: Controlla che il feed non sia vecchio
+        run: python3 .github/scripts/fetch-substack.py --controlla

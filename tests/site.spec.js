@@ -611,6 +611,7 @@ test.describe('F10 - Anteprima Substack', () => {
     const res = await page.request.get(BASE + '/assets/substack.json');
     expect(res.status()).toBe(200);
     const data = await res.json();
+    expect(data.verificato).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Array.isArray(data.posts)).toBe(true);
     expect(data.posts.length).toBeGreaterThan(0);
     for (const p of data.posts) {
@@ -767,6 +768,14 @@ test.describe('F8 - Instagram embed', () => {
     expect(script).toBe(0);
   });
   test('contatti: click "Mostra i post" carica lo script e rivela gli embed', async ({ page }) => {
+    // Instagram a volte non risponde alla CI: qui conta il nostro codice, che
+    // deve caricare embed.js e chiamare process() quando e' pronto.
+    await page.route('https://www.instagram.com/embed.js', r => r.fulfill({
+      contentType: 'application/javascript',
+      body: `window.instgrm = { Embeds: { process() {
+        document.querySelectorAll('.instagram-media').forEach(e => { e.textContent = 'post'; });
+      } } };`,
+    }));
     await page.goto(url('contatti'), { waitUntil: 'domcontentloaded' });
     await page.click('#ig-load');
     await expect(page.locator('#ig-facade')).toBeHidden();
