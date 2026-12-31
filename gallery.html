@@ -134,9 +134,26 @@
          data-src="assets/gallery-occhio.webp"
          data-alt="Occhio meccanico e digitale, simbolo dell'intelligenza artificiale"
          data-caption="// l'occhio dell'algoritmo">
-      <img src="assets/gallery-occhio.webp" width="1024" height="829" alt="Occhio meccanico e digitale, simbolo dell'intelligenza artificiale" fetchpriority="high" decoding="async" />
+      <img src="assets/thumbs/gallery-occhio.webp" width="900" height="729" alt="Occhio meccanico e digitale, simbolo dell'intelligenza artificiale" fetchpriority="high" decoding="async" />
       <div class="gcap"><span>// l'occhio dell'algoritmo</span></div>
     </div>
+
+    <!-- La prima immagine e' quella su cui Google misura la pagina: le altre
+         miniature aspettano che sia arrivata, invece di contenderle la banda.
+         Un'immagine lazy con display:none non viene scaricata. Senza script,
+         o se la prima non arriva entro 4 s, si caricano come al solito. -->
+    <script>
+      (function () {
+        var griglia = document.currentScript.parentNode;
+        var prima = griglia.querySelector('img');
+        if (prima.complete) return;
+        function via() { griglia.classList.remove('attende-prima'); }
+        griglia.classList.add('attende-prima');
+        prima.addEventListener('load', via);
+        prima.addEventListener('error', via);
+        setTimeout(via, 4000);
+      }());
+    </script>
 
     <div class="gallery-tile"
          role="listitem"

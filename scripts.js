@@ -872,6 +872,27 @@
   });
 }());
 
+// ── Trailer di /algoritmo ─────────────────────────────────────────────────────
+// Locandina e metadati del video (56 KB piu' l'inizio di un file da 19 MB) stanno
+// molto sotto la piega: li chiedo quando il lettore si avvicina, cosi' non
+// contendono la banda alla copertina.
+(function () {
+  'use strict';
+  var video = document.querySelector('.bd-trailer-video[data-poster]');
+  if (!video) return;
+  function prepara() {
+    video.poster = video.dataset.poster;
+    video.preload = 'metadata';
+  }
+  if (!('IntersectionObserver' in window)) { prepara(); return; }
+  var io = new IntersectionObserver(function (voci) {
+    if (!voci.some(function (v) { return v.isIntersecting; })) return;
+    io.disconnect();
+    prepara();
+  }, { rootMargin: '1000px 0px' });
+  io.observe(video);
+}());
+
 // ── Lead magnet: capitolo uno ────────────────────────────────────────────────
 (function () {
   'use strict';

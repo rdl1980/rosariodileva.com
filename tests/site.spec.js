@@ -909,6 +909,50 @@ test.describe('F14 - Prestazioni', () => {
     await expect(page.locator('.gallery-tile[data-src$=".mp4"] img[loading="lazy"]')).toHaveCount(9);
   });
 
+  test('gallery: le altre miniature aspettano la prima immagine', async ({ page }) => {
+    let sblocca;
+    const attesa = new Promise(r => { sblocca = r; });
+    const chieste = [];
+    page.on('request', r => { if (/assets\/thumbs\//.test(r.url())) chieste.push(r.url()); });
+    await page.route(/thumbs\/gallery-occhio\.webp/, async r => { await attesa; await r.continue(); });
+    await page.goto(url('gallery'), { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(500);
+    expect(chieste.filter(u => !/gallery-occhio/.test(u))).toEqual([]);
+    sblocca();
+    await expect(page.locator('.gallery-grid')).not.toHaveClass(/attende-prima/);
+    await expect.poll(() => chieste.length).toBeGreaterThan(3);
+    await expect(page.locator('.gallery-tile img').nth(1)).toBeVisible();
+  });
+
+  test('gallery: se la prima immagine manca le altre arrivano comunque', async ({ page }) => {
+    await page.route(/thumbs\/gallery-occhio\.webp/, r => r.abort());
+    await page.goto(url('gallery'), { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.gallery-grid')).not.toHaveClass(/attende-prima/);
+    await expect(page.locator('.gallery-tile img').nth(1)).toBeVisible();
+  });
+
+  test('personaggi: i ritratti da 64px usano miniature', async ({ page }) => {
+    await page.goto(url('personaggi'), { waitUntil: 'domcontentloaded' });
+    const src = await page.locator('.dossier-photo img').evaluateAll(is => is.map(i => i.getAttribute('src')));
+    expect(src.length).toBe(7);
+    for (const s of src) {
+      expect(s).toContain('assets/thumbs/volti/');
+      expect((await page.request.head(BASE + '/' + encodeURI(s))).status(), s).toBe(200);
+    }
+  });
+
+  test('algoritmo: il trailer si prepara solo quando ci si avvicina', async ({ page }) => {
+    const chieste = [];
+    page.on('request', r => { if (/Optimization_Trap/.test(r.url())) chieste.push(r.url()); });
+    await page.goto(url('algoritmo'), { waitUntil: 'load' });
+    expect(chieste).toEqual([]);
+    const video = page.locator('.bd-trailer-video');
+    await video.scrollIntoViewIfNeeded();
+    await expect(video).toHaveAttribute('poster', /poster\.jpg$/);
+    await expect(video).toHaveAttribute('preload', 'metadata');
+    await expect.poll(() => chieste.some(u => /\.mp4/.test(u))).toBe(true);
+  });
+
   const CON_IMMAGINI = ['eventi', 'gallery', 'noraya', 'personaggi', 'algoritmo', 'autore'];
   for (const slug of CON_IMMAGINI) {
     test(slug + ': ogni immagine statica dichiara le proprie dimensioni', async ({ page }) => {
