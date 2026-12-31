@@ -4,6 +4,13 @@
 Gira in CI, non nel browser: il sito legge il JSON risultante dal proprio
 dominio, senza proxy di terze parti. Tutto quello che finisce nel JSON e' testo
 gia' ripulito, cosi' la pagina non deve interpretare markup che non controlla.
+
+Uso:
+    python .github/scripts/fetch-substack.py              # aggiorna il JSON
+    python .github/scripts/fetch-substack.py --controlla  # esce con 1 se e' vecchio
+
+Il campo "verificato" del JSON e' il giorno dell'ultima lettura riuscita. Serve a
+distinguere "nessun post nuovo" da "non riesco piu' a leggere Substack".
 """
 
 import html
@@ -15,22 +22,27 @@ import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
-from datetime import datetime
+from datetime import date, datetime, timezone
 
 BASE = "https://rosariodileva.substack.com"
 FEED = BASE + "/feed"
 # Substack risponde 403 agli IP dei runner se la richiesta non somiglia a un
 # browser: servono User-Agent e Accept credibili, e qualche tentativo.
 API = BASE + "/api/v1/archive?sort=new&limit=%d"
-# Quando Substack rifiuta anche l'archivio, passiamo da servizi che scaricano il
-# feed dai loro server. Girano solo qui in CI: il browser non li vede mai, e
-# tutto quello che restituiscono viene comunque spogliato a testo puro.
+# Quando Substack rifiuta anche l'archivio, passiamo da rss2json, che scarica il
+# feed dai suoi server. Gira solo qui in CI: il browser non lo vede mai, quello
+# che restituisce viene spogliato a testo puro e i link fuori da BASE scartati.
 RSS2JSON = "https://api.rss2json.com/v1/api.json?rss_url=" + urllib.parse.quote(FEED, safe="")
-ALLORIGINS = "https://api.allorigins.win/raw?url=" + urllib.parse.quote(FEED, safe="")
 OUT = os.path.join("assets", "substack.json")
 QUANTI = 3
 MAX_DESC = 140
 TENTATIVI = 4
+# "verificato" si riscrive al massimo ogni RINNOVO giorni, per non fare un commit
+# a ogni giro. L'allarme scatta quindi dopo 3-5 giorni reali senza letture.
+RINNOVO = 2
+MAX_GIORNI_LETTURA = 5
+# Una fonte che risponde ma resta congelata si riconosce solo dall'eta' dei post.
+MAX_GIORNI_POST = 30
 
 HEADERS = {
     "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -65,7 +77,40 @@ def data_italiana(pub_date):
 
 
 def url_sicuro(link):
-    return link if link.startswith(("http://", "https://")) else ""
+    """Solo link alla newsletter: una fonte terza non puo' mandarci altrove."""
+    return link if link.startswith(BASE + "/") else ""
+
+
+def giorno(data):
+    """'26 dicembre 2026' -> date, oppure None."""
+    try:
+        g, m, a = data.split()
+        return date(int(a), MESI.index(m) + 1, int(g))
+    except (ValueError, AttributeError):
+        return None
+
+
+def piu_recente(voci):
+    return max((d for d in (giorno(v.get("date")) for v in voci) if d), default=None)
+
+
+def oggi():
+    return datetime.now(timezone.utc).date()
+
+
+def leggi():
+    try:
+        with open(OUT, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def verificato(dati):
+    try:
+        return date.fromisoformat(dati.get("verificato") or "")
+    except ValueError:
+        return None
 
 
 def scarica(url):
@@ -87,8 +132,8 @@ def taglia(desc):
     return desc[:MAX_DESC].rstrip() + "…" if len(desc) > MAX_DESC else desc
 
 
-def da_rss(url=FEED):
-    root = ET.fromstring(scarica(url))
+def da_rss():
+    root = ET.fromstring(scarica(FEED))
     voci = []
     for item in root.iter("item"):
         link = url_sicuro(testo(item.find("link")))
@@ -153,42 +198,71 @@ def da_rss2json():
     return voci
 
 
-def da_allorigins():
-    """Lo stesso RSS, ma chiesto a Substack dai server di allorigins."""
-    return da_rss(ALLORIGINS)
+def controlla():
+    """Rosso se il JSON e' vecchio: GitHub avvisa per email, il verde no."""
+    dati = leggi()
+    problemi = []
+    letto = verificato(dati)
+    if letto is None or (oggi() - letto).days > MAX_GIORNI_LETTURA:
+        problemi.append("ultima lettura riuscita di Substack: %s (limite %d giorni)"
+                        % (letto or "mai", MAX_GIORNI_LETTURA))
+    ultimo = piu_recente(dati.get("posts") or [])
+    if ultimo is None or (oggi() - ultimo).days > MAX_GIORNI_POST:
+        problemi.append("ultimo post in home: %s (limite %d giorni). Se non ne hai "
+                        "pubblicati altri e' normale, altrimenti la fonte e' ferma"
+                        % (ultimo or "nessuno", MAX_GIORNI_POST))
+    for p in problemi:
+        print("::error title=Feed Substack vecchio::" + p)
+    if problemi:
+        print("Per aggiornarlo a mano, da un computer di casa, poi commit e push:")
+        print("    python .github/scripts/fetch-substack.py")
+        return 1
+    print("Feed a posto: letto il %s, ultimo post del %s." % (letto, ultimo))
+    return 0
 
 
 def main():
+    attuale = leggi()
+    ultimo = piu_recente(attuale.get("posts") or [])
     voci = []
-    fonti = (("RSS", da_rss), ("archivio", da_api),
-             ("rss2json", da_rss2json), ("allorigins", da_allorigins))
-    for nome, fonte in fonti:
+    for nome, fonte, terza in (("RSS", da_rss, False), ("archivio", da_api, False),
+                               ("rss2json", da_rss2json, True)):
         try:
             print("Provo il feed via %s..." % nome)
-            voci = fonte()
-            if voci:
-                break
+            trovate = fonte()
         except Exception as e:
             print("  %s non disponibile: %s" % (nome, e))
+            continue
+        if not trovate:
+            print("  %s non ha restituito post" % nome)
+            continue
+        # Un intermediario puo' servire una copia vecchia: non torniamo indietro.
+        recente = piu_recente(trovate)
+        if terza and ultimo and (recente is None or recente < ultimo):
+            print("  %s ha una copia vecchia (%s), la scarto" % (nome, recente))
+            continue
+        voci = trovate
+        break
 
     if not voci:
-        # Substack sta dietro una protezione anti-bot che rifiuta gli IP dei
-        # runner. Non e' un errore nostro e non rompe niente: il JSON gia'
-        # committato resta valido e la home continua a mostrarlo. Usciamo con
-        # successo per non riempire di notifiche rosse una cosa che funziona.
+        # Un giro a vuoto capita spesso e non e' un guaio: decide --controlla,
+        # che diventa rosso solo quando i giri a vuoto durano da giorni.
         print("::warning::Nessuna fonte Substack raggiungibile, anteprima non aggiornata")
-        print("Nessuna fonte raggiungibile: lascio assets/substack.json com'e'.")
-        print("Per aggiornarlo da una macchina che raggiunge Substack:")
-        print("    python .github/scripts/fetch-substack.py")
+        return 0
+
+    letto = verificato(attuale)
+    if voci == attuale.get("posts") and letto and (oggi() - letto).days < RINNOVO:
+        print("Nessun post nuovo, %s resta com'e'." % OUT)
         return 0
 
     os.makedirs("assets", exist_ok=True)
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
-        json.dump({"posts": voci}, f, ensure_ascii=False, indent=2)
+        json.dump({"verificato": oggi().isoformat(), "posts": voci},
+                  f, ensure_ascii=False, indent=2)
         f.write("\n")
     print("Scritti %d post in %s" % (len(voci), OUT))
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(controlla() if "--controlla" in sys.argv[1:] else main())

@@ -716,7 +716,7 @@
 }());
 
 // ── Anteprima Substack (#28) ───────────────────────────────────
-// I post arrivano da assets/substack.json, aggiornato due volte al giorno dalla
+// I post arrivano da assets/substack.json, aggiornato piu' volte al giorno dalla
 // GitHub Action "Substack feed". Nessun proxy di terze parti in mezzo: il feed
 // Substack non manda header CORS e un proxy pubblico sarebbe sia un punto di
 // rottura sia una fonte non fidata dentro la pagina.

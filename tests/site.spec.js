@@ -611,6 +611,7 @@ test.describe('F10 - Anteprima Substack', () => {
     const res = await page.request.get(BASE + '/assets/substack.json');
     expect(res.status()).toBe(200);
     const data = await res.json();
+    expect(data.verificato).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(Array.isArray(data.posts)).toBe(true);
     expect(data.posts.length).toBeGreaterThan(0);
     for (const p of data.posts) {
