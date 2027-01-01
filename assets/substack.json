@@ -1,6 +1,12 @@
 {
   "posts": [
     {
+      "title": "Le mie previsioni poco attendibili per il 2027",
+      "link": "https://rosariodileva.substack.com/p/le-mie-previsioni-poco-attendibili",
+      "date": "1 gennaio 2027",
+      "desc": "Un grazie, gli auguri di buon anno e sei scommesse sull’intelligenza artificiale. Da riprendere a dicembre, per vedere quante ne ho sbagliat…"
+    },
+    {
       "title": "Tutto il tempo che volete",
       "link": "https://rosariodileva.substack.com/p/tutto-il-tempo-che-volete",
       "date": "26 dicembre 2026",
@@ -11,12 +17,6 @@
       "link": "https://rosariodileva.substack.com/p/il-pulsante-infinito",
       "date": "18 dicembre 2026",
       "desc": "Il nuovo modello di OpenAI può lavorare da solo su un compito per ore, nelle API fino a ventiquattro. Si attiva con un tasto che ha la forma…"
-    },
-    {
-      "title": "La ricetta in chat",
-      "link": "https://rosariodileva.substack.com/p/la-ricetta-in-chat",
-      "date": "12 dicembre 2026",
-      "desc": "Negli Stati Uniti i medici possono preparare e inviare ricette direttamente da ChatGPT. La firma resta umana. Il confronto dei prezzi delle…"
     }
   ]
 }
